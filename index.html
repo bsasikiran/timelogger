@@ -1210,8 +1210,10 @@
     // Import data service
     import { dataService } from './src/data/config.js';
 
-    const DAILY_TARGET_MIN = 480;
-    const WEEKLY_TARGET_MIN = 2400;
+    // ✅ FIX - let allows reassignment from config
+    let DAILY_TARGET_MIN = 480;
+    let WEEKLY_TARGET_MIN = 2400;
+    
     // holiday/leave overrides: 'YYYY-MM-DD' → { type:'holiday'|'leave', label:'...' }
     const DAY_OVERRIDES = {
       '2026-05-01': { type:'holiday', label:'Labour Day' },
