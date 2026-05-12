@@ -21,11 +21,11 @@ export const DataConfig = {
 
   // Google Sheets Configuration
   googleSheets: {
-    spreadsheetId: 'YOUR_GOOGLE_SHEET_ID',
+    spreadsheetId: '',
     // Use localhost for local development, production URL for deployed app
     apiEndpoint: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-      ? 'http://localhost:8888/.netlify/functions'
-      : 'https://your-netlify-site.netlify.app/.netlify/functions',
+        ? 'http://localhost:8888/.netlify/functions'
+        : '/.netlify/functions',
     // Optional API key for authentication (if needed)
     apiKey: undefined, // Set this if you implement authentication
   },
