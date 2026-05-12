@@ -1375,8 +1375,7 @@
           console.warn('Failed to load config from API, using defaults:', response.error);
           throw new Error(response.error || 'Failed to load config');
         }
-        const config = response.data;
-        state.config = config;
+        const config = response.data.config || response.data;
         state.projects = config.projects.filter(p => p.active !== false);
         state.activities = config.activities.filter(a => a.active !== false);
         state.holidays = config.holidays;
