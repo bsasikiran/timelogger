@@ -9,8 +9,5 @@
   },
   "devDependencies": {
     "netlify-cli": "^15.0.0"
-  },
-  "dependencies": {
-    "google-spreadsheet": "^5.2.0"
   }
 }
