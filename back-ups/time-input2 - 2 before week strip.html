@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171922;
+      --surface2: #1f2230;
+      --surface3: #151721;
+      --accent: #4f8ef7;
+      --success: #3ecf8e;
+      --danger: #f76f6f;
+      --warning: #f7c14f;
+      --text: #e7ebff;
+      --text-dim: #8b8fa5;
+      --border: #272a38;
+      --input-bg: #1f2230;
+      --header-height: 64px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* HEADER */
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      background: linear-gradient(to bottom, #11131b, #11131b 60%, transparent);
+      border-bottom: 1px solid #181b24;
+    }
+
+    .app-header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-meta {
+      font-size: 0.8rem;
+      color: #8b8fa5;
+    }
+
+    .current-date {
+      font-size: 1rem;
+      width: 30%;
+      text-align: right;
+      color: var(--text-dim);
+    }
+
+    /* LAYOUT */
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px 32px;
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: 2.2fr 2fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface3);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 96px;
+    }
+
+    .card-heading {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .card-main-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .card-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+
+    .card-value.green {
+      color: var(--success);
+    }
+
+    .card-value.blue {
+      color: var(--accent);
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .week-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2d5fe8;
+      transition: width 0.25s ease-out;
+    }
+
+    .week-progress-text {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* MONTH + NAV ROW (NO STRIP YET) */
+
+    .month-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 4px 4px 0;
+    }
+
+    .month-label {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .nav-btn, .today-btn {
+      border-radius: 999px;
+      border: 1px solid #262937;
+      background: #171922;
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 1rem;
+    }
+
+    .nav-btn:hover,
+    .today-btn:hover {
+      background: #1e2230;
+      border-color: #323647;
+      transform: translateY(-1px);
+    }
+
+    .today-btn {
+      justify-self: end;
+      padding-inline: 16px;
+    }
+
+    /* MAIN SPLIT: FORM + ENTRIES */
+
+    .content-row {
+      display: grid;
+      grid-template-columns: 2.1fr 2fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface3);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 16px 18px 18px;
+      min-height: 260px;
+    }
+
+    .panel-header {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #232637;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .panel-title strong {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-right: 6px;
+    }
+
+    .panel-total {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    /* FORM */
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="time"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid #26293a;
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      appearance: none;
+    }
+
+    select {
+      background-image:
+        linear-gradient(45deg, transparent 50%, #7e82a0 50%),
+        linear-gradient(135deg, #7e82a0 50%, transparent 50%);
+      background-position:
+        calc(100% - 16px) calc(50% - 3px),
+        calc(100% - 11px) calc(50% - 3px);
+      background-repeat: no-repeat;
+      background-size: 6px 6px, 6px 6px;
+      padding-right: 32px;
+    }
+
+    input[type="time"] {
+      padding-right: 30px;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    select::placeholder,
+    textarea::placeholder {
+      color: #565a71;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      border-color: #3950d6;
+      box-shadow: 0 0 0 1px #28347b;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.8fr;
+      gap: 8px;
+    }
+
+    .time-row input {
+      width: 100%;
+    }
+
+    .net-time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .net-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+    }
+
+    .net-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .rest-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(36, 129, 70, 0.6);
+      background: rgba(36, 129, 70, 0.12);
+    }
+
+    .rest-checkbox input {
+      width: 16px;
+      height: 16px;
+      accent-color: #24a15b;
+    }
+
+    .rest-checkbox span {
+      font-size: 0.78rem;
+      color: #c5f0d6;
+    }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1.1fr 2fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary {
+      background: #181b26;
+      border-color: #2b3041;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #202331;
+    }
+
+    .btn-primary {
+      background: #3174ff;
+      border-color: #3174ff;
+      color: #f7f8ff;
+    }
+
+    .btn-primary:hover {
+      background: #2965e4;
+    }
+
+    .btn-danger-pill {
+      margin-top: 8px;
+      width: 120px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 86, 103, 0.7);
+      background: rgba(255, 86, 103, 0.05);
+      color: #ff7c8b;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      cursor: pointer;
+      float: right;
+    }
+
+    .btn-danger-pill:hover {
+      background: rgba(255, 86, 103, 0.14);
+    }
+
+    /* ENTRIES PANEL */
+
+    .entries-empty {
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .entries-empty-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      opacity: 0.4;
+    }
+
+    .entry-row {
+      border-radius: var(--radius-md);
+      border: 1px solid #25283a;
+      background: #171926;
+      padding: 12px 12px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .entry-row:hover {
+      border-color: #3752ca;
+      background: #191b2a;
+    }
+
+    .entry-row.selected {
+      border-color: #4f8ef7;
+      box-shadow: 0 0 0 1px rgba(79, 142, 247, 0.4);
+      background: #181b2b;
+    }
+
+    .entry-project {
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .entry-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .entry-net {
+      font-size: 0.85rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .entry-time {
+      font-size: 0.75rem;
+      color: #6b7088;
+    }
+
+    /* MODAL + TOAST: keep functional, just slightly flatten */
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 16, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 420px;
+      background: #161824;
+      border-radius: 14px;
+      border: 1px solid #2a2d3f;
+      padding: 18px 20px 16px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #ff8d92;
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: #d5d7e8;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      min-width: 260px;
+      max-width: 320px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: #fdfdff;
+      background: #171926;
+      border-left: 3px solid var(--success);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      transform: translateX(120%);
+      opacity: 0;
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+      z-index: 40;
+    }
+
+    .toast.active {
+      transform: translateX(0%);
+      opacity: 1;
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    @media (max-width: 900px) {
+      .top-row,
+      .content-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header {
+        padding-inline: 16px;
+      }
+      .page {
+        padding-inline: 14px;
+      }
+      .time-row {
+        grid-template-columns: 1fr;
+      }
+      .form-actions {
+        grid-template-columns: 1fr;
+      }
+      .btn-danger-pill {
+        float: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>⏱ Time Logger</h1>
+    <span class="header-meta" id="headerDate"></span>
+  </header>
+
+  <main class="page">
+    <!-- Top cards -->
+    <section class="top-row">
+      <div class="card">
+        <div class="card-heading">Flex balance</div>
+        <div class="card-main-row">
+          <div class="card-value green" id="flexBalance">+00:00</div>
+          <div class="card-sub" id="flexSubtitle">Updated today</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-heading">This weeks log</div>
+        <div class="card-main-row">
+          <div class="card-value blue" id="weekLogged">00:00</div>
+          <div class="card-sub" id="weekSummary">of 40:00 hrs</div>
+        </div>
+        <div class="week-progress-row">
+          <div class="progress-bar">
+            <div class="progress-fill" id="weekProgress"></div>
+          </div>
+          <div class="week-progress-text" id="weekOverUnder">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Month + nav (no strip for now, like screenshot) -->
+    <section class="month-row">
+      <div class="month-label" id="monthLabel">May 2026</div>
+      <button class="today-btn" id="todayBtn">Today</button>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="nav-btn" id="prevWeek">«</button>
+        <button class="nav-btn" id="nextWeek">»</button>
+      </div>
+    </section>
+
+    <!-- Form + entries -->
+    <section class="content-row">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><strong id="formTitle">New</strong>WORK LOG</div>
+        </div>
+        <form id="entryForm">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <!-- Project Selection -->
+            <div class="field-group">
+              <!-- <div class="field-label">Project</div> -->
+              <select id="project" required>
+                <option value="">Topic...</option>
+                <option value="Project Alpha">Project Alpha</option>
+                <option value="Project Beta">Project Beta</option>
+                <option value="Project Gamma">Project Gamma</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+
+            <!-- Activity Selection -->
+            <div class="field-group">
+              <!-- <div class="field-label">Activity</div> -->
+              <select id="activity" required>
+                <option value="">Activity...</option>
+                <option value="Development">Development</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Planning">Planning</option>
+                <option value="Documentation">Documentation</option>
+                <option value="Testing">Testing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="time-row">
+              <!-- Start Time -->
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div class="field-label">Start</div>
+                <input type="time" id="startTime" required value="08:00">
+              </div>
+              
+              <!-- End Time -->
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div class="field-label">End</div>
+                <input type="time" id="endTime" required value="16:45">
+              </div>
+              
+              <!-- Break Minutes -->
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div class="field-label">Break</div>
+                <input type="number" id="breakMin" min="0" max="480" value="45" placeholder="min">
+              </div>
+            </div>
+          </div>
+
+          <div class="net-time-row">
+            <div class="net-label">Net time</div>
+            <div class="net-value" id="netTime">07:30</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">Notes</div>
+            <textarea id="notes" placeholder="Optional notes..."></textarea>
+          </div>
+
+          <label class="rest-checkbox">
+            <input type="checkbox" id="restConfirmed" checked>
+            <span>I confirm to have followed the legally required minimum resting period of 11 hours</span>
+          </label>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="newBtn">New</button>
+            <button type="submit" class="btn btn-primary">Save Entry</button>
+          </div>
+          <button type="button" class="btn-danger-pill" id="deleteBtn" style="display:none;">Delete entry</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="panel-title"><strong id="entriesTitle">Entries</strong></div>
+          <div class="panel-total" id="dailyTotal">--:--</div>
+        </div>
+        <div id="entriesList">
+          <div class="entries-empty">
+            <div class="entries-empty-icon">📘</div>
+            <div>No entries for this day</div>
+            <div style="font-size:0.8rem;opacity:0.7;margin-top:2px;">Use the form on the left to add one</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rest Period Modal -->
+  <div class="modal" id="restModal">
+    <div class="modal-content">
+      <div class="modal-title">Rest period not confirmed</div>
+      <div class="modal-body">
+        German working-time rules require at least 11 consecutive hours of rest between working days. Please confirm compliance or save with an exception.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="saveAnyway">Save anyway</button>
+        <button type="button" class="btn btn-primary" id="tickAndSave">Tick &amp; save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAILY_TARGET_MIN = 480;
+    const WEEKLY_TARGET_MIN = 2400;
+    const DAY_OVERRIDES = {};
+
+    const state = {
+      weekOffset: 0,
+      selectedDate: null,
+      editingId: null,
+      flexBalanceMin: 615,
+      entries: [],
+      nextId: 1
+    };
+
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      return new Date(str + 'T00:00:00');
+    }
+
+    function fmtMin(min) {
+      const sign = min < 0 ? '-' : '+';
+      const abs = Math.abs(Math.round(min));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function timeToMin(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function calcNet(start, end, brk) {
+      if (!start || !end) return 0;
+      let s = timeToMin(start);
+      let e = timeToMin(end);
+      if (e < s) e += 1440;
+      return Math.max(0, e - s - brk);
+    }
+
+    function getMondayOf(offset) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day = today.getDay();
+      const diff = day === 0 ? -6 : day - 1;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - diff + offset * 7);
+      monday.setHours(0, 0, 0, 0);
+      return monday;
+    }
+
+    function getWeekDays(offset) {
+      const monday = getMondayOf(offset);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        days.push(d);
+      }
+      return days;
+    }
+
+    function isWorkday(d) {
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) return false;
+      const key = toDateStr(d);
+      return !DAY_OVERRIDES[key];
+    }
+
+    function showToast(message, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.className = 'toast active' + (type === 'error' ? ' error' : '');
+      setTimeout(() => {
+        el.classList.remove('active');
+      }, 2600);
+    }
+
+    function renderTopCards() {
+      document.getElementById('flexBalance').textContent = fmtMin(state.flexBalanceMin);
+      document.getElementById('flexSubtitle').textContent = 'Updated today';
+
+      const weekDays = getWeekDays(state.weekOffset);
+      const workdays = weekDays.filter(isWorkday).length;
+      const adjustedTarget = (workdays / 5) * WEEKLY_TARGET_MIN;
+
+      let weekTotal = 0;
+      const startStr = toDateStr(weekDays[0]);
+      const endStr = toDateStr(weekDays[6]);
+      state.entries.forEach(e => {
+        if (e.date >= startStr && e.date <= endStr) weekTotal += e.net;
+      });
+
+      const overUnder = weekTotal - adjustedTarget;
+
+      const loggedStr = fmtMin(weekTotal).replace(/^[+-]/, '');
+      const targetStr = fmtMin(adjustedTarget).replace(/^[+-]/, '');
+
+      document.getElementById('weekLogged').textContent = loggedStr;
+      document.getElementById('weekSummary').textContent = `of ${targetStr} hrs`;
+
+      const pct = adjustedTarget ? Math.min(100, (weekTotal / adjustedTarget) * 100) : 0;
+      document.getElementById('weekProgress').style.width = `${pct}%`;
+      document.getElementById('weekOverUnder').textContent = `${Math.round(pct)}%`;
+    }
+
+    function renderMonthLabel() {
+      const days = getWeekDays(state.weekOffset);
+      const first = days[0];
+      const last = days[6];
+      const sameMonth = first.getMonth() === last.getMonth();
+      const opts = { month: 'long', year: 'numeric' };
+      const label = sameMonth
+        ? first.toLocaleDateString('en-US', opts)
+        : `${first.toLocaleDateString('en-US', { month: 'short' })} / ${last.toLocaleDateString('en-US', opts)}`;
+      document.getElementById('monthLabel').textContent = label;
+    }
+
+    function updateNetTime() {
+      const start = document.getElementById('startTime').value;
+      const end = document.getElementById('endTime').value;
+      const brk = parseInt(document.getElementById('breakMin').value) || 0;
+      const net = calcNet(start, end, brk);
+      document.getElementById('netTime').textContent = fmtMin(net).replace(/^\+/, '');
+    }
+
+    function clearForm() {
+      document.getElementById('entryForm').reset();
+      document.getElementById('restConfirmed').checked = true;
+      state.editingId = null;
+      document.getElementById('formTitle').textContent = 'New entry';
+      document.getElementById('deleteBtn').style.display = 'none';
+      document.getElementById('startTime').value = '09:00';
+      document.getElementById('endTime').value = '17:00';
+      document.getElementById('breakMin').value = 30;
+      updateNetTime();
+      renderEntriesPanel();
+    }
+
+    function loadEntryToForm(entry) {
+      document.getElementById('project').value = entry.project;
+      document.getElementById('activity').value = entry.activity;
+      document.getElementById('startTime').value = entry.start;
+      document.getElementById('endTime').value = entry.end;
+      document.getElementById('breakMin').value = entry.breakMin;
+      document.getElementById('notes').value = entry.notes;
+      document.getElementById('restConfirmed').checked = true;
+      state.editingId = entry.id;
+      document.getElementById('formTitle').textContent = 'Edit entry';
+      document.getElementById('deleteBtn').style.display = 'inline-block';
+      updateNetTime();
+      renderEntriesPanel();
+    }
+
+    function renderEntriesPanel() {
+      const titleEl = document.getElementById('entriesTitle');
+      const totalEl = document.getElementById('dailyTotal');
+      const list = document.getElementById('entriesList');
+
+      const dStr = state.selectedDate;
+      if (!dStr) {
+        titleEl.textContent = 'Entries';
+        totalEl.textContent = '--:--';
+        list.innerHTML = `
+          <div class="entries-empty">
+            <div class="entries-empty-icon">📘</div>
+            <div>Select a day using the navigation above</div>
+          </div>`;
+        return;
+      }
+
+      const dt = parseDate(dStr);
+      const dateLabel = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      titleEl.textContent = `Entries for ${dateLabel}`;
+
+      const dayEntries = state.entries.filter(e => e.date === dStr);
+      const total = dayEntries.reduce((s, e) => s + e.net, 0);
+      totalEl.textContent = dayEntries.length ? fmtMin(total).replace(/^\+/, '') : '--:--';
+
+      if (!dayEntries.length) {
+        list.innerHTML = `
+          <div class="entries-empty">
+            <div class="entries-empty-icon">📘</div>
+            <div>No entries for this day</div>
+            <div style="font-size:0.8rem;opacity:0.7;margin-top:2px;">Use the form on the left to add one</div>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = dayEntries.map(e => `
+        <div class="entry-row ${state.editingId === e.id ? 'selected' : ''}" data-id="${e.id}">
+          <div>
+            <div class="entry-project">${e.project}</div>
+            <div class="entry-subtitle">${e.activity}${e.notes ? ' • ' + e.notes : ''}</div>
+            <div class="entry-time">${e.start}–${e.end}${e.breakMin ? ' · ' + e.breakMin + ' min break' : ''}</div>
+          </div>
+          <div class="entry-net">${fmtMin(e.net).replace(/^\+/, '')}</div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.entry-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const id = Number(row.dataset.id);
+          const entry = state.entries.find(e => e.id === id);
+          if (!entry) return;
+          document.querySelectorAll('.entry-row.selected').forEach(x => x.classList.remove('selected'));
+          row.classList.add('selected');
+          loadEntryToForm(entry);
+        });
+      });
+    }
+
+    function showRestModal() {
+      document.getElementById('restModal').classList.add('active');
+    }
+
+    function hideRestModal() {
+      document.getElementById('restModal').classList.remove('active');
+    }
+
+    function handleSave(fromModalOverride = false) {
+      const restOk = document.getElementById('restConfirmed').checked;
+      if (!restOk && !fromModalOverride) {
+        showRestModal();
+        return;
+      }
+
+      const project = document.getElementById('project').value;
+      const activity = document.getElementById('activity').value;
+      const start = document.getElementById('startTime').value;
+      const end = document.getElementById('endTime').value;
+      const brk = parseInt(document.getElementById('breakMin').value) || 0;
+
+      if (!project || !activity || !start || !end) {
+        showToast('Please fill in project, activity and time.', 'error');
+        return;
+      }
+
+      const date = state.selectedDate || toDateStr(new Date());
+      const net = calcNet(start, end, brk);
+
+      const entry = {
+        id: state.editingId || state.nextId++,
+        date,
+        project,
+        activity,
+        start,
+        end,
+        breakMin: brk,
+        net,
+        notes: document.getElementById('notes').value || ''
+      };
+
+      if (state.editingId) {
+        const idx = state.entries.findIndex(e => e.id === state.editingId);
+        if (idx !== -1) state.entries[idx] = entry;
+        showToast('Entry updated');
+      } else {
+        state.entries.push(entry);
+        showToast('Entry added');
+      }
+
+      clearForm();
+      renderEntriesPanel();
+      renderTopCards();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      state.selectedDate = toDateStr(now);
+
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      renderMonthLabel();
+      renderTopCards();
+      renderEntriesPanel();
+      updateNetTime();
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        state.weekOffset = 0;
+        state.selectedDate = toDateStr(new Date());
+        renderMonthLabel();
+        renderTopCards();
+        renderEntriesPanel();
+      });
+
+      document.getElementById('prevWeek').addEventListener('click', () => {
+        state.weekOffset--;
+        renderMonthLabel();
+        renderTopCards();
+        renderEntriesPanel();
+      });
+
+      document.getElementById('nextWeek').addEventListener('click', () => {
+        state.weekOffset++;
+        renderMonthLabel();
+        renderTopCards();
+        renderEntriesPanel();
+      });
+
+      document.getElementById('newBtn').addEventListener('click', clearForm);
+      document.getElementById('deleteBtn').addEventListener('click', () => {
+        if (!state.editingId) return;
+        if (!confirm('Delete this entry?')) return;
+        state.entries = state.entries.filter(e => e.id !== state.editingId);
+        state.editingId = null;
+        clearForm();
+        renderEntriesPanel();
+        renderTopCards();
+        showToast('Entry deleted');
+      });
+
+      document.getElementById('entryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        handleSave(false);
+      });
+
+      ['startTime', 'endTime', 'breakMin'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateNetTime);
+      });
+
+      document.getElementById('restModal').addEventListener('click', e => {
+        if (e.target.classList.contains('modal')) hideRestModal();
+      });
+
+      document.getElementById('tickAndSave').addEventListener('click', () => {
+        document.getElementById('restConfirmed').checked = true;
+        hideRestModal();
+        handleSave(true);
+      });
+
+      document.getElementById('saveAnyway').addEventListener('click', () => {
+        hideRestModal();
+        handleSave(true);
+      });
+    });
+  </script>
+</body>
+</html>

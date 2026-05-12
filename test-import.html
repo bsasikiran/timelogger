@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Data Service Import</title>
+</head>
+<body>
+    <h1>Testing Data Service Import</h1>
+    <div id="output"></div>
+
+    <script type="module">
+        try {
+            const { dataService } = await import('./src/data/config.js');
+            document.getElementById('output').textContent = '✅ Data service imported successfully';
+            console.log('Data service:', dataService);
+        } catch (error) {
+            document.getElementById('output').textContent = '❌ Error importing data service: ' + error.message;
+            console.error('Import error:', error);
+        }
+    </script>
+</body>
+</html>

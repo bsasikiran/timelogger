@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Logger - Absences</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --surface: #171922;
+            --surface2: #1f2230;
+            --surface3: #151721;
+            --accent: #4f8ef7;
+            --success: #3ecf8e;
+            --danger: #f76f6f;
+            --warning: #f7c14f;
+            --info: #5eb3f6;
+            --text: #e7ebff;
+            --text-dim: #8b8fa5;
+            --border: #272a38;
+            --input-bg: #1f2230;
+            --header-height: 64px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            background: linear-gradient(to bottom, #11131b, #11131b 60%, transparent);
+            border-bottom: 1px solid #181b24;
+        }
+
+        .app-header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-meta {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* NAVIGATION */
+        .nav-tabs {
+            position: sticky;
+            top: var(--header-height);
+            z-index: 19;
+            display: flex;
+            gap: 0;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+        }
+
+        .nav-tab {
+            flex: 0 0 auto;
+            padding: 14px 20px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+        }
+
+        .nav-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* LAYOUT */
+        .page {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 16px 24px 32px;
+        }
+
+        .top-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--surface3);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 96px;
+        }
+
+        .card-heading {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .card-value {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .card-value.success { color: var(--success); }
+        .card-value.accent { color: var(--accent); }
+        .card-value.warning { color: var(--warning); }
+        .card-value.danger { color: var(--danger); }
+
+        .card-sub {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* STATUS BADGE */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: rgba(247, 193, 79, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(247, 193, 79, 0.4);
+        }
+
+        .status-badge.approved {
+            background: rgba(62, 207, 142, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(62, 207, 142, 0.4);
+        }
+
+        .status-badge.rejected {
+            background: rgba(247, 111, 111, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(247, 111, 111, 0.4);
+        }
+
+        /* CONTENT ROW */
+        .content-row {
+            display: grid;
+            grid-template-columns: 2.1fr 2fr;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--surface3);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 16px 18px 18px;
+            min-height: 260px;
+        }
+
+        .panel-header {
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #232637;
+        }
+
+        .panel-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .panel-title strong {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0.04em;
+            color: var(--text);
+            margin-right: 6px;
+        }
+
+        /* FORM */
+        .field-group {
+            margin-bottom: 10px;
+        }
+
+        .field-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        select, input[type="date"], input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid #26293a;
+            background: var(--input-bg);
+            color: var(--text);
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        select {
+            appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, #7e82a0 50%), linear-gradient(135deg, #7e82a0 50%, transparent 50%);
+            background-position: calc(100% - 16px) calc(50% - 3px), calc(100% - 11px) calc(50% - 3px);
+            background-repeat: no-repeat;
+            background-size: 6px 6px, 6px 6px;
+            padding-right: 32px;
+        }
+
+        select::placeholder, textarea::placeholder {
+            color: #565a71;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: #3950d6;
+            box-shadow: 0 0 0 1px #28347b;
+        }
+
+        textarea {
+            min-height: 72px;
+            resize: vertical;
+        }
+
+        .row-inline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .balance-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 16px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            background: #1a1d2a;
+            min-width: 150px;
+            max-width: 240px;
+        }
+
+        .balance-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-dim);
+        }
+
+        .balance-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--success);
+            padding: 14px 12px;
+            border-radius: var(--radius-md);
+            background: #151721;
+            border: 1px solid rgba(62, 207, 142, 0.16);
+            text-align: center;
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: 1.1fr 2fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            border: 1px solid transparent;
+            padding: 10px 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-secondary {
+            background: #181b26;
+            border-color: #2b3041;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #202331;
+        }
+
+        .btn-primary {
+            background: #3174ff;
+            border-color: #3174ff;
+            color: #f7f8ff;
+        }
+
+        .btn-primary:hover {
+            background: #2965e4;
+        }
+
+        .btn-danger {
+            background: rgba(255, 86, 103, 0.05);
+            border: 1px solid rgba(255, 86, 103, 0.7);
+            color: #ff7c8b;
+            font-size: 0.78rem;
+            padding: 7px 10px;
+            margin-top: 8px;
+            width: 120px;
+            float: right;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 86, 103, 0.14);
+        }
+
+        /* ENTRIES PANEL */
+        .entries-empty {
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .entries-empty-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }
+
+        .entry-row {
+            border-radius: var(--radius-md);
+            border: 1px solid #25283a;
+            background: #171926;
+            padding: 12px 12px 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .entry-row:hover {
+            border-color: #3752ca;
+            background: #191b2a;
+        }
+
+        .entry-row.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(79, 142, 247, 0.4);
+            background: #181b2b;
+        }
+
+        .entry-content {
+            flex: 1;
+        }
+
+        .entry-type {
+            font-size: 0.88rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .entry-dates {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-bottom: 3px;
+        }
+
+        .entry-days {
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .entry-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .entry-approver {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        /* WARNING BANNER */
+        .warning-banner {
+            background: rgba(247, 193, 79, 0.1);
+            border: 1px solid rgba(247, 193, 79, 0.3);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: #ffd495;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .warning-banner.show {
+            display: flex;
+        }
+
+        .warning-banner-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 16, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease;
+            z-index: 30;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 420px;
+            background: #161824;
+            border-radius: var(--radius-lg);
+            border: 1px solid #2a2d3f;
+            padding: 18px 20px 16px;
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ff8d92;
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            color: #d5d7e8;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            top: 76px;
+            right: 16px;
+            min-width: 260px;
+            max-width: 320px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: #fdfdff;
+            background: #171926;
+            border-left: 3px solid var(--success);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+            transform: translateX(120%);
+            opacity: 0;
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+            z-index: 40;
+        }
+
+        .toast.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .top-row, .content-row {
+                grid-template-columns: 1fr;
+            }
+            .form-actions {
+                grid-template-columns: 1fr;
+            }
+            .btn-danger {
+                float: none;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .app-header {
+                padding-inline: 16px;
+            }
+            .page {
+                padding-inline: 14px;
+            }
+            .nav-tabs {
+                padding: 0 16px;
+                overflow-x: auto;
+            }
+            .top-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .row-inline {
+                grid-template-columns: 1fr;
+            }
+            .balance-panel {
+                width: 100%;
+            }
+        }
+
+        /* HIDE SECTION */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="app-header">
+        <h1>🕐 Time Logger</h1>
+        <div class="header-meta" id="headerDate"></div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <div class="nav-tabs">
+        <button class="nav-tab" data-page="time-logger" onclick="navigateTo('time-logger')">⏱ Time Logger</button>
+        <button class="nav-tab active" data-page="absences" onclick="navigateTo('absences')">📋 Absences</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="page">
+        <!-- ABSENCES PAGE -->
+        <section id="absences-page" class="page-section active">
+            <!-- TOP CARDS -->
+            <section class="top-row">
+                <div class="card">
+                    <div class="card-heading">Days Available</div>
+                    <div class="card-value success" id="daysAvailable">30</div>
+                    <div class="card-sub">Annual entitlement</div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">Days Requested</div>
+                    <div class="card-value accent" id="daysRequested">5</div>
+                    <div class="card-sub">Pending & approved</div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">Days Remaining</div>
+                    <div class="card-value accent" id="daysRemaining">25</div>
+                    <div class="card-sub" id="remainingNote"></div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">Carryover Balance</div>
+                    <div class="card-value warning" id="carryoverBalance">3</div>
+                    <div class="card-sub">From 2025</div>
+                </div>
+            </section>
+
+            <!-- CONTENT ROW: FORM + ENTRIES -->
+            <section class="content-row">
+                <!-- ABSENCE FORM -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><strong id="formTitle">New</strong>Absence Request</div>
+                    </div>
+
+                    <form id="absenceForm">
+                        <div class="warning-banner" id="conflictWarning">
+                            <span class="warning-banner-icon">⚠️</span>
+                            <span id="warningText">Dates overlap with existing absences</span>
+                        </div>
+
+                        <!-- Absence Type -->
+                        <div class="field-group">
+                            <label class="field-label">Absence Type *</label>
+                            <select id="absenceType" required>
+                                <option value="">Select type...</option>
+                                <option value="vacation">🏖️ Vacation</option>
+                                <option value="sick">🤒 Sickness</option>
+                                <option value="special">🎓 Special Leave</option>
+                                <option value="business">✈️ Business Trip</option>
+                                <option value="flexiday">📅 Flexi Day</option>
+                                <option value="unpaid">💼 Unpaid Leave</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="row-inline">
+                            <div class="field-group">
+                                <label class="field-label">Start Date *</label>
+                                <input type="date" id="startDate" required>
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label">End Date *</label>
+                                <input type="date" id="endDate" required>
+                            </div>
+                        </div>
+
+                        <!-- Days Calculation -->
+                        <div style="display: flex; gap: 12px; align-items: start; margin-bottom: 10px;">
+                            <div class="field-group" style="flex: 1; margin-bottom: 0;">
+                                <label class="field-label">Working Days</label>
+                                <input type="number" id="workingDays" readonly value="0">
+                            </div>
+                            <div class="balance-panel" style="min-width: 140px; padding: 12px; max-width: 180px;">
+                                <div class="balance-label">Balance After</div>
+                                <div class="balance-value" id="balanceAfter">25</div>
+                            </div>
+                        </div>
+
+                        <!-- Reason / Notes -->
+                        <div class="field-group">
+                            <label class="field-label">Reason / Notes</label>
+                            <textarea id="reason" placeholder="Add optional details..."></textarea>
+                        </div>
+
+                        <!-- Approver -->
+                        <div class="field-group">
+                            <label class="field-label">Approver *</label>
+                            <select id="approver" required>
+                                <option value="">Select approver...</option>
+                                <option value="manager1">John Smith (Manager)</option>
+                                <option value="manager2">Sarah Johnson (Director)</option>
+                                <option value="hr">HR Team</option>
+                            </select>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="newBtn">Clear</button>
+                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                        </div>
+                        <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;">Delete Request</button>
+                    </form>
+                </div>
+
+                <!-- ABSENCE ENTRIES -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><strong id="entriesTitle">Your</strong>Absence Requests</div>
+                    </div>
+                    <div id="entriesList">
+                        <div class="entries-empty">
+                            <div class="entries-empty-icon">📋</div>
+                            <div>No absence requests yet</div>
+                            <div style="font-size: 0.8rem; opacity: 0.7; margin-top: 2px;">Use the form to submit your first request</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- APPROVALS PAGE -->
+        <section id="approvals-page" class="page-section">
+            <section class="top-row">
+                <div class="card">
+                    <div class="card-heading">Pending</div>
+                    <div class="card-value warning" id="pendingCount">3</div>
+                    <div class="card-sub">Awaiting decision</div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">This Month</div>
+                    <div class="card-value accent" id="monthCount">12</div>
+                    <div class="card-sub">Requests processed</div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">Team Members</div>
+                    <div class="card-value success" id="teamCount">8</div>
+                    <div class="card-sub">Under your supervision</div>
+                </div>
+                <div class="card">
+                    <div class="card-heading">Approval Rate</div>
+                    <div class="card-value accent" id="approvalRate">94%</div>
+                    <div class="card-sub">Average processing time</div>
+                </div>
+            </section>
+
+            <div class="panel" style="min-height: auto;">
+                <div class="panel-header">
+                    <div class="panel-title"><strong>Pending</strong>Approvals Queue</div>
+                </div>
+                <div id="approvalsQueue">
+                    <div class="entries-empty">
+                        <div class="entries-empty-icon">✅</div>
+                        <div>No pending approvals</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALENDAR PAGE -->
+        <section id="calendar-page" class="page-section">
+            <div class="panel" style="min-height: auto;">
+                <div class="panel-header">
+                    <div class="panel-title"><strong>Absence</strong>Calendar</div>
+                </div>
+                <div style="padding: 20px; text-align: center; color: var(--text-dim);">
+                    <p>📅 Calendar view coming soon...</p>
+                    <p style="font-size: 0.85rem; margin-top: 8px;">View absence timeline across team members</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS PAGE -->
+        <section id="reports-page" class="page-section">
+            <div class="panel" style="min-height: auto;">
+                <div class="panel-header">
+                    <div class="panel-title"><strong>Absence</strong>Reports</div>
+                </div>
+                <div style="padding: 20px; text-align: center; color: var(--text-dim);">
+                    <p>📊 Reports dashboard coming soon...</p>
+                    <p style="font-size: 0.85rem; margin-top: 8px;">Download statements and generate absence summaries</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section id="settings-page" class="page-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><strong>Absence</strong>Settings</div>
+                </div>
+
+                <form id="settingsForm">
+                    <div class="field-group">
+                        <label class="field-label">Default Approver</label>
+                        <select id="defaultApprover">
+                            <option value="manager1">John Smith (Manager)</option>
+                            <option value="manager2">Sarah Johnson (Director)</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Annual Leave Entitlement (days)</label>
+                        <input type="number" id="annualEntitlement" value="30" min="0" max="365">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Carryover Limit (days)</label>
+                        <input type="number" id="carryoverLimit" value="10" min="0" max="100">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Require Medical Certificate After</label>
+                        <input type="number" id="certificateDays" value="3" min="1" max="30"> days of sickness
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- APPROVAL MODAL -->
+    <div class="modal" id="approvalModal">
+        <div class="modal-content">
+            <div class="modal-title">Approve Request</div>
+            <div class="modal-body">
+                <div id="approvalDetails" style="margin-bottom: 12px; font-size: 0.9rem; line-height: 1.6;"></div>
+                <textarea id="approvalComment" placeholder="Add optional comment..." style="margin-bottom: 12px;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelApproval">Cancel</button>
+                <button type="button" class="btn btn-primary" id="approveBtn">Approve</button>
+                <button type="button" style="background: rgba(247, 111, 111, 0.1); border: 1px solid rgba(247, 111, 111, 0.4); color: #ff7c8b;" class="btn" id="rejectBtn">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        // Import data service
+        import { dataService } from './src/data/config.js';
+
+        // Navigation
+        function navigateTo(page) {
+            if (page === 'time-logger') {
+                window.location.href = 'index.html';
+            } else if (page === 'absences') {
+                // Already on absences page
+                return;
+            }
+        }
+
+        // State management
+        const state = {
+            editingId: null,
+            userRole: 'employee', // 'employee', 'approver', 'admin'
+            selectedDate: null,
+            absences: [
+                { id: 1, type: 'vacation', start: '2026-05-18', end: '2026-05-22', days: 5, reason: 'Family vacation', approver: 'manager1', status: 'approved', createdDate: '2026-04-20' },
+                { id: 2, type: 'sick', start: '2026-05-06', end: '2026-05-06', days: 1, reason: 'Flu', approver: 'manager1', status: 'approved', createdDate: '2026-05-06' }
+            ],
+            nextId: 3,
+            config: {
+                annualEntitlement: 30,
+                carryoverBalance: 3,
+                defaultApprover: 'manager1'
+            },
+            holidays: [], // Will be loaded from data service
+            approvers: [] // Will be loaded from data service
+        };
+
+        // Utility functions
+        function getDateStr(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDate(str) {
+            return new Date(str + 'T00:00:00');
+        }
+
+        function isWeekend(date) {
+            const dow = date.getDay();
+            return dow === 0 || dow === 6;
+        }
+
+        function isHoliday(dateStr) {
+            return state.holidays.some(holiday => holiday.date === dateStr);
+        }
+
+        // Load master data from Google Sheets
+        async function loadMasterData() {
+            try {
+                const response = await dataService.config.getConfig();
+                if (!response.success) {
+                    console.warn('Failed to load config from API, using defaults:', response.error);
+                    throw new Error(response.error || 'Failed to load config');
+                }
+                const config = response.data;
+                state.config = {
+                    ...state.config,
+                    dailyTargetMinutes: config.dailyTargetMinutes,
+                    weeklyTargetMinutes: config.weeklyTargetMinutes
+                };
+                state.holidays = config.holidays;
+                state.approvers = config.approvers.filter(a => a.active !== false);
+
+                console.log('Absence master data loaded:', { holidays: state.holidays, approvers: state.approvers });
+            } catch (error) {
+                console.error('Failed to load absence master data:', error);
+                showToast('Failed to load configuration. Using defaults.', 'warning');
+                // Fall back to defaults
+                state.holidays = [
+                    { date: '2026-05-01', name: 'Labour Day' },
+                    { date: '2026-05-14', name: 'Ascension Day' },
+                    { date: '2026-05-25', name: 'Whit Monday' },
+                    { date: '2026-06-04', name: 'Corpus Christi' }
+                ];
+                state.approvers = [
+                    { id: 'manager1', name: 'John Smith (Manager)', email: 'john.smith@company.com' },
+                    { id: 'manager2', name: 'Sarah Johnson (Director)', email: 'sarah.johnson@company.com' },
+                    { id: 'hr', name: 'HR Team', email: 'hr@company.com' }
+                ];
+                console.log('Using default absence master data');
+            }
+        }
+
+        // Populate approver dropdown
+        function populateApproverDropdown() {
+            const selects = ['approver', 'defaultApprover'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    select.innerHTML = '<option value="">Select Approver</option>';
+                    state.approvers.forEach(approver => {
+                        const option = document.createElement('option');
+                        option.value = approver.id;
+                        option.textContent = `${approver.name}${approver.code ? ` (${approver.code})` : ''}`;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        function getWorkingDays(startStr, endStr) {
+            let count = 0;
+            const start = parseDate(startStr);
+            const end = parseDate(endStr);
+
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const dStr = getDateStr(d);
+                if (!isWeekend(d) && !isHoliday(dStr)) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        function showToast(message, type = 'success') {
+            const el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = `toast active ${type}`;
+            setTimeout(() => el.classList.remove('active'), 2600);
+        }
+
+        // Update stats
+        function updateStats() {
+            const approved = state.absences.filter(a => a.status === 'approved').reduce((sum, a) => sum + a.days, 0);
+            const remaining = state.config.annualEntitlement - approved;
+
+            document.getElementById('daysAvailable').textContent = state.config.annualEntitlement;
+            document.getElementById('daysRequested').textContent = state.absences.filter(a => a.status === 'pending').length;
+            document.getElementById('daysRemaining').textContent = remaining;
+            document.getElementById('carryoverBalance').textContent = state.config.carryoverBalance;
+        }
+
+        // Render absences list
+        function renderAbsences() {
+            const list = document.getElementById('entriesList');
+            if (state.absences.length === 0) {
+                list.innerHTML = `
+                    <div class="entries-empty">
+                        <div class="entries-empty-icon">📋</div>
+                        <div>No absence requests yet</div>
+                        <div style="font-size: 0.8rem; opacity: 0.7; margin-top: 2px;">Use the form to submit your first request</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.absences.map(absence => `
+                <div class="entry-row" data-id="${absence.id}" onclick="loadAbsenceToForm(${absence.id})">
+                    <div class="entry-content">
+                        <div class="entry-type">${getAbsenceIcon(absence.type)} ${absence.type.charAt(0).toUpperCase() + absence.type.slice(1)}</div>
+                        <div class="entry-dates">${absence.start} to ${absence.end}</div>
+                        <div class="entry-days">${absence.days} working day${absence.days !== 1 ? 's' : ''}</div>
+                    </div>
+                    <div class="entry-status">
+                        <span class="status-badge ${absence.status}">${absence.status}</span>
+                        <span class="entry-approver">${getApproverName(absence.approver)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getAbsenceIcon(type) {
+            const icons = {
+                'vacation': '🏖️',
+                'sick': '🤒',
+                'special': '🎓',
+                'business': '✈️',
+                'flexiday': '📅',
+                'unpaid': '💼'
+            };
+            return icons[type] || '📌';
+        }
+
+        function getApproverName(id) {
+            const approvers = {
+                'manager1': 'John S.',
+                'manager2': 'Sarah J.',
+                'hr': 'HR Team'
+            };
+            return approvers[id] || id;
+        }
+
+        // Form handling
+        document.getElementById('absenceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = {
+                type: document.getElementById('absenceType').value,
+                start: document.getElementById('startDate').value,
+                end: document.getElementById('endDate').value,
+                reason: document.getElementById('reason').value,
+                approver: document.getElementById('approver').value || state.config.defaultApprover,
+                days: parseInt(document.getElementById('workingDays').value),
+                status: 'pending',
+                createdDate: getDateStr(new Date())
+            };
+
+            if (!formData.type || !formData.start || !formData.end || !formData.approver) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+
+            if (parseDate(formData.start) > parseDate(formData.end)) {
+                showToast('End date must be after start date', 'error');
+                return;
+            }
+
+            if (state.editingId) {
+                const idx = state.absences.findIndex(a => a.id === state.editingId);
+                if (idx !== -1) {
+                    state.absences[idx] = { ...formData, id: state.editingId };
+                    showToast('Request updated');
+                }
+            } else {
+                state.absences.push({ ...formData, id: state.nextId++ });
+                showToast('Request submitted for approval');
+            }
+
+            clearForm();
+            renderAbsences();
+            updateStats();
+        });
+
+        document.getElementById('newBtn').addEventListener('click', clearForm);
+
+        document.getElementById('startDate').addEventListener('change', calculateDays);
+        document.getElementById('endDate').addEventListener('change', calculateDays);
+
+        function calculateDays() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+
+            if (!start || !end) return;
+
+            const days = getWorkingDays(start, end);
+            const remaining = state.config.annualEntitlement - days;
+
+            document.getElementById('workingDays').value = days;
+            document.getElementById('balanceAfter').textContent = remaining >= 0 ? remaining : 0;
+            document.getElementById('balanceAfter').style.color = remaining >= 0 ? 'var(--success)' : 'var(--danger)';
+
+            // Check for conflicts
+            const conflict = state.absences.some(a => {
+                return (start <= a.end && end >= a.start) && (!state.editingId || a.id !== state.editingId);
+            });
+
+            const banner = document.getElementById('conflictWarning');
+            if (conflict) {
+                banner.classList.add('show');
+            } else {
+                banner.classList.remove('show');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('absenceForm').reset();
+            state.editingId = null;
+            document.getElementById('formTitle').textContent = 'New';
+            document.getElementById('deleteBtn').style.display = 'none';
+            document.getElementById('workingDays').value = '0';
+            document.getElementById('balanceAfter').textContent = state.config.annualEntitlement;
+            document.getElementById('conflictWarning').classList.remove('show');
+        }
+
+        function loadAbsenceToForm(id) {
+            const absence = state.absences.find(a => a.id === id);
+            if (!absence) return;
+
+            document.getElementById('absenceType').value = absence.type;
+            document.getElementById('startDate').value = absence.start;
+            document.getElementById('endDate').value = absence.end;
+            document.getElementById('reason').value = absence.reason;
+            document.getElementById('approver').value = absence.approver;
+            
+            state.editingId = id;
+            document.getElementById('formTitle').textContent = 'Edit';
+            document.getElementById('deleteBtn').style.display = 'inline-block';
+            
+            calculateDays();
+        }
+
+        document.getElementById('deleteBtn').addEventListener('click', () => {
+            if (confirm('Delete this request?')) {
+                state.absences = state.absences.filter(a => a.id !== state.editingId);
+                clearForm();
+                renderAbsences();
+                updateStats();
+                showToast('Request deleted');
+            }
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+
+                tab.classList.add('active');
+                const page = tab.dataset.page;
+                document.getElementById(`${page}-page`).classList.add('active');
+            });
+        });
+
+        // Settings
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.config.annualEntitlement = parseInt(document.getElementById('annualEntitlement').value);
+            state.config.defaultApprover = document.getElementById('defaultApprover').value;
+            updateStats();
+            showToast('Settings saved');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Initialize data service
+                await dataService.initialize();
+
+                // Load master data from Google Sheets
+                await loadMasterData();
+
+                // Populate approver dropdown
+                populateApproverDropdown();
+
+            } catch (error) {
+                console.error('Failed to initialize absence data service:', error);
+                // Fall back to defaults
+                state.holidays = [
+                    { date: '2026-05-01', name: 'Labour Day' },
+                    { date: '2026-05-14', name: 'Ascension Day' },
+                    { date: '2026-05-25', name: 'Whit Monday' }
+                ];
+                state.approvers = [
+                    { id: 'manager1', name: 'John Manager', code: 'JM' },
+                    { id: 'manager2', name: 'Jane Supervisor', code: 'JS' }
+                ];
+                populateApproverDropdown();
+            }
+
+            document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const today = new Date();
+            document.getElementById('approver').value = state.config.defaultApprover;
+            document.getElementById('defaultApprover').value = state.config.defaultApprover;
+            document.getElementById('annualEntitlement').value = state.config.annualEntitlement;
+
+            renderAbsences();
+            updateStats();
+        });
+    </script>
+</body>
+</html>

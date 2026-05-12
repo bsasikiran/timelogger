@@ -1,0 +1,48 @@
+Time Tracker Development Stages
+
+Goal 1: Develop and MVP - typical solution built using OpenSource technologies easily deployable in containers like Netlify ✅
+
+Goal 2: Extend this solution to corporate environments with SSO, HR and payment modules in SAP technologies and other Data Lake style data consumptions, integrations with Portfolio layer capacity planning / tracking for audit reasons, etc
+
+Stage 1: Focus on UX
+Create the basic necessary functionalities. Whats important in this stage is to be able to have the following features
+1. Log time - use the screen to log time (temp json store), display time logged in weekly view. ✅
+2. Log absence - screen to log absences in an easy and understandable way, have an overview of absences as well, differentiate between sick and other absences, integrate their view into the time logging. ✅
+
+Stage 2: Focus on Data Layer
+1. Build a data layer that is agnostic of the backend
+2. Google Speardsheets one option for the free systems
+3. DB portability - MySQL or other free with a config file option
+4. Exposure / Export of data service to Data Lake imports
+5. Make sure a browser based local store is also available for basic non-sensitive data
+
+Stage 3: Focus on Logic layer / Reporting Layer for Timesheet violations (WoCo relevant work)
+1. Rest time - 11 hrs indicator 
+2. Start time - warning, End time - warning, > 10 hrs warning
+3. Report views - make sure the user is able to download statements or views for their time 
+
+Stage 4: Preparation for Enterprise
+1. SSO integration mostly for large corporates, typically reusing what they do for SAP systems
+2. SAP HR module integration at the data layer
+
+Stage 5: Mobile portability
+4. Porting for mobile UX
+6. Seperation of Logic and Data layers to enable better mobile portability
+
+
+
+///////////////****************************** Some additional & admin related features for future *************************//////////////
+1. Apply for Carry Over (shows a Marque / Highlighted page banner / notification, from Sep 01 stating German Law)
+    a. Personal or mandatory business reasons - application period 01.Sep.xxxx till 15.12.xxxx
+    b. Unplanned or emergency reasons - sick leave / emergency due to last minute - application period - 16.12.xxxx till 31.03.yyyy
+
+2. Apply for "Pre-Approval" of Overtime work
+    a. on a specific day in the future - employee can apply for Overtime < 10 hrs of work on specific day.
+    b. can apply for working on holiday
+
+3. Approval and admin scenarios
+    a. for time - admin info like project vs Activity management (4. Settings screen - default approver, temp approver, dark view or light view, project info, etc. default - start, end and break times along with Topic and Activity)
+    b. for timesheets - approval scenarios for WoCo?
+    c. for absence - admin and approval scenarios
+
+
