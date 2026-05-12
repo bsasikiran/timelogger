@@ -1,15 +1,9 @@
 [build]
-  # Build command (if you have a build step)
   command = "echo 'No build step required'"
-
-  # Directory to publish (your static HTML files)
-  publish = "."
-
-  # Functions directory
+  publish = "/"
   functions = "netlify/functions"
 
 [build.environment]
-  # Node version for functions
   NODE_VERSION = "18"
 
 # Redirect all API calls to Netlify Functions
