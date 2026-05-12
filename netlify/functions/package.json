@@ -1,8 +1,0 @@
-{
-  "name": "time-tracker-netlify-functions",
-  "version": "1.0.0",
-  "description": "Netlify Functions for Time Tracker Google Sheets API",
-  "dependencies": {
-    "google-spreadsheet": "^3.3.0"
-  }
-}
