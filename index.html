@@ -1213,7 +1213,7 @@
     // ✅ FIX - let allows reassignment from config
     let DAILY_TARGET_MIN = 480;
     let WEEKLY_TARGET_MIN = 2400;
-    
+
     // holiday/leave overrides: 'YYYY-MM-DD' → { type:'holiday'|'leave', label:'...' }
     const DAY_OVERRIDES = {
       '2026-05-01': { type:'holiday', label:'Labour Day' },
@@ -1378,9 +1378,13 @@
           throw new Error(response.error || 'Failed to load config');
         }
         const config = response.data.config || response.data;
-        state.projects = config.projects.filter(p => p.active !== false);
-        state.activities = config.activities.filter(a => a.active !== false);
-        state.holidays = config.holidays;
+        state.projects = (config.projects || []).filter(p => p.active !== false);
+        state.activities = (config.activities || []).filter(a => a.active !== false);
+        state.holidays = (config.holidays || []);
+        DAILY_TARGET_MIN = config.dailyTargetMinutes || 480;
+        WEEKLY_TARGET_MIN = config.weeklyTargetMinutes || 2400;
+        // Flex balance:
+        state.flexBalanceMinutes = config.flexBalanceMinutes || 300;
 
         // Update DAY_OVERRIDES with loaded holidays
         const holidayOverrides = {};

@@ -898,14 +898,14 @@
                     console.warn('Failed to load config from API, using defaults:', response.error);
                     throw new Error(response.error || 'Failed to load config');
                 }
-                const config = response.data;
+                const config = response.data.config || response.data;
                 state.config = {
                     ...state.config,
-                    dailyTargetMinutes: config.dailyTargetMinutes,
-                    weeklyTargetMinutes: config.weeklyTargetMinutes
+                    dailyTargetMinutes: config.dailyTargetMinutes || 480,
+                    weeklyTargetMinutes: config.weeklyTargetMinutes || 2400
                 };
-                state.holidays = config.holidays;
-                state.approvers = config.approvers.filter(a => a.active !== false);
+                state.holidays = (config.holidays || []);
+                state.approvers = (config.approvers || []).filter(a => a.active !== false);
 
                 console.log('Absence master data loaded:', { holidays: state.holidays, approvers: state.approvers });
             } catch (error) {
