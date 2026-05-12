@@ -898,7 +898,7 @@
                     console.warn('Failed to load config from API, using defaults:', response.error);
                     throw new Error(response.error || 'Failed to load config');
                 }
-                const config = response.data.config || response.data;
+                const config = response.data;
                 state.config = {
                     ...state.config,
                     dailyTargetMinutes: config.dailyTargetMinutes || 480,

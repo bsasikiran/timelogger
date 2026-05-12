@@ -81,7 +81,7 @@ exports.handler = async (event, context) => {
         return {
           statusCode: 200,
           headers,
-          body: JSON.stringify({ config: DEFAULT_CONFIG }),
+          body: JSON.stringify(DEFAULT_CONFIG),
         };
       }
 
@@ -147,7 +147,7 @@ exports.handler = async (event, context) => {
       return {
         statusCode: 200,
         headers,
-        body: JSON.stringify({ config }),
+        body: JSON.stringify(config),
       };
     }
 
@@ -189,7 +189,7 @@ exports.handler = async (event, context) => {
       }
 
       // Return updated config
-      return this.handler({ httpMethod: 'GET', path: event.path }, context);
+      return exports.handler({ httpMethod: 'GET', path: event.path }, context);
     }
 
     return {
